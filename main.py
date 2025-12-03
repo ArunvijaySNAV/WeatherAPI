@@ -12,13 +12,31 @@ stations = stations.to_html()
 def home():
     return render_template("home.html", data=stations)
 
+@app.route("/api/v1/<stationID>")
+def StationData(stationID):
+    FILENAME = "E:\WeatherAPI\data_small\TG_STAID" + f"{str(stationID).zfill(6)}.txt"
+    df = pd.read_csv(FILENAME, skiprows=20, parse_dates=['    DATE'])
+    df = df[['    DATE', 'STAID', '   TG']]
+    result = df.to_dict(orient="records")
+    return result
+
+
+@app.route("/api/v1/yearly/<stationID>/<year>")
+def yearDate(stationID, year):
+    FILENAME = "E:\WeatherAPI\data_small\TG_STAID" + f"{str(stationID).zfill(6)}.txt"
+    df = pd.read_csv(FILENAME, skiprows=20)
+    df = df[['    DATE', 'STAID', '   TG']]
+    df['    DATE'] = df['    DATE'].astype(str)
+    result = df[df['    DATE'].str.startswith(str(year))].to_dict(orient="records")
+    return result
+
 
 @app.route("/api/v1/<stationID>/<Date>")
 def Details_parse(stationID, Date):
     FILENAME = "E:\WeatherAPI\data_small\TG_STAID"+f"{str(stationID).zfill(6)}.txt"
     df = pd.read_csv(FILENAME, skiprows=20, parse_dates=['    DATE'])
     temperature = df.loc[df['    DATE'] == Date]['   TG'].squeeze() / 10
-    return {"data": Date,
+    return {"date": Date,
             "station": stationID,
             "temperature":temperature}
 
